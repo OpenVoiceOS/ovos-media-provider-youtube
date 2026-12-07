@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a6](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/tree/0.0.1a6) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/compare/0.0.1a5...0.0.1a6)
+
+**Merged pull requests:**
+
+- ci: install the dependencies from PyPI, not from git branches [\#7](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/pull/7) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a5](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/tree/0.0.1a5) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/compare/0.0.1a4...0.0.1a5)
