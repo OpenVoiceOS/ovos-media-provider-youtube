@@ -15,9 +15,9 @@ from typing import ClassVar, List, Optional, Set
 from ovos_spec_tools.resources import LocaleResources
 from ovos_utils.log import LOG
 from ovos_utils.ocp import MediaType as OCPMediaType
-from ovos_utils.parse import MatchStrategy, fuzzy_match
 
 from mediavocab import Release, Signals
+from mediavocab.text import fuzzy_ratio, normalize
 from ovos_plugin_manager.templates.media_provider import MediaProvider
 
 from ovos_media_provider_youtube.version import __version__  # noqa: F401
@@ -31,8 +31,11 @@ def _confidence(query: str, title: str, position: int, named: bool, medium) -> f
     name YouTube, 0.5 is the maximum: nearly every name has a video, and the provider of
     the song, film or station must win.
     """
-    score = fuzzy_match(query.lower(), (title or "").lower(),
-                        strategy=MatchStrategy.TOKEN_SET_RATIO) - position / 100
+    # word by word, so that "vídeo" also fits "vídeos"
+    words, found = normalize(query).split(), normalize(title).split()
+    fits = [max((fuzzy_ratio(w, x) for x in found), default=0) for w in words]
+    score = sum(fits) / max(1, len(fits))
+    score -= position / 100
     if named:
         return max(0.0, score)
     if medium is None:  # a video request has no type here

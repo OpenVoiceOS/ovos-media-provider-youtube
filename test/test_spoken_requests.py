@@ -63,3 +63,19 @@ def test_a_request_that_names_youtube_gets_a_good_score():
 def test_another_request_leaves_the_place_to_the_provider_of_the_song_or_film(medium):
     scores = [r.match_confidence for r in search("bohemian rhapsody", medium=medium, found=VIDEOS)]
     assert max(scores) == 0.5
+
+
+def test_a_request_with_an_apostrophe_or_without_a_word():
+    found = ["4 Non Blondes - What's Up (Official Video)"]
+    assert search("what's up on youtube", found=found)[0].match_confidence == 1.0
+    assert search("!!!", found=found)[0].match_confidence < 0.5
+
+
+@pytest.mark.parametrize("title,video", [
+    ("um vídeo de gatos", "Videos Engraçados de Gatos - Tente Não Rir"),
+    ("une vidéo de chats", "Essayer De Ne Pas Rire Meilleurs Chiens et Chats Drôles Partie 36"),
+    ("ein video von katzen", "Die Lustigsten Katzenvideos Aller Zeiten"),
+])
+def test_a_request_for_a_plain_video_is_not_dropped(title, video):
+    """Recorded from YouTube. The pipeline drops a result below 0.5."""
+    assert search(title, medium=None, found=[video])[0].match_confidence >= 0.5
