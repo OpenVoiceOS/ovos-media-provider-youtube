@@ -10,7 +10,7 @@ All YouTube access (and all ``mediavocab.Release`` mapping) is delegated to the
 ``to_release()`` method backed by ``tutubo/mediavocab_bridge.py``.
 """
 from os.path import dirname, join
-from typing import ClassVar, List, Optional, Set
+from typing import ClassVar, Dict, List, Optional, Set
 
 from ovos_spec_tools.resources import LocaleResources
 from ovos_utils.log import LOG
@@ -58,11 +58,21 @@ class YouTubeMediaProvider(MediaProvider):
         # max results per search, overridable via plugin config
         self.max_results: int = int(self.config.get("max_results", 10))
 
-    def _without_service(self, title: str, lang: str) -> str:
-        """``title`` without the name of the service: "queen on youtube" -> "queen"."""
+    def _queries(self, title: str, lang: str) -> List[str]:
+        """The texts to compare with a result: "queen on youtube" gives ["queen"].
+
+        Without a preposition the name can be a part of the title, so "youtube sessions"
+        gives itself and "sessions". Nothing for the name alone.
+        """
         # a language without the file uses the English one: it is a brand name
         voc_lang = lang if self._locale.voc_list("youtube", lang) else "en-US"
-        return " ".join(self._locale.remove_voc(title, "youtube", voc_lang).split())
+        title = " ".join(title.split())
+        short = " ".join(self._locale.remove_voc(title, "youtube", voc_lang).split())
+        with_preposition = tuple(f" {s}" for s in self._locale.voc_list("youtube", voc_lang)
+                                 if s != "youtube")
+        if not short or title.lower().endswith(with_preposition):
+            return [short] if short else []
+        return list(dict.fromkeys((title, short)))
 
     def search(self, signals: Signals, lang: str = "en-us", *,
                supported_playback_types: Optional[Set[str]] = None,
@@ -76,24 +86,29 @@ class YouTubeMediaProvider(MediaProvider):
         ``mediavocab_bridge`` into a ``mediavocab.Release``.
         """
         title = " ".join((signals.title or "").split())
-        query = self._without_service(title, lang)
-        if not query:
+        queries = self._queries(title, lang)
+        if not queries:
             return []
+        named = queries != [title]
 
         from tutubo import YoutubeSearch
 
-        releases: List[Release] = []
-        try:
-            search = YoutubeSearch(query)
-            for position, preview in enumerate(
-                    search.iterate_videos(max_res=self.max_results)):
-                try:
-                    release = preview.to_release()
-                    release.match_confidence = _confidence(
-                        query, release.work.title, position, query != title, signals.medium)
-                    releases.append(release)
-                except Exception:
-                    LOG.exception("Failed to convert YouTube result to Release")
-        except Exception:
-            LOG.exception(f"YouTube search failed for query: {query!r}")
-        return releases
+        found: Dict[str, Release] = {}
+        for query in queries:
+            try:
+                search = YoutubeSearch(query)
+                for position, preview in enumerate(
+                        search.iterate_videos(max_res=self.max_results)):
+                    try:
+                        release = preview.to_release()
+                        # less for the second text, more than a position costs: the full title wins
+                        release.match_confidence = max(
+                            0.0, *(_confidence(q, release.work.title, position, named,
+                                               signals.medium) - i / 10
+                                   for i, q in enumerate(queries)))
+                        found.setdefault(release.uri, release)
+                    except Exception:
+                        LOG.exception("Failed to convert YouTube result to Release")
+            except Exception:
+                LOG.exception(f"YouTube search failed for query: {query!r}")
+        return list(found.values())

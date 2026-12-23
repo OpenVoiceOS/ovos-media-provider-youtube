@@ -38,8 +38,6 @@ def sent(title, lang):
     ("da-DK", "queen på youtube", "queen"),
     ("pl-PL", "queen na youtube", "queen"),
     ("ru-RU", "queen на youtube", "queen"),
-    ("eu-ES", "queen youtube", "queen"),
-    ("en-US", "youtube queen", "queen"),
     ("en-US", "youtube", None),
     ("en-US", "queen", "queen"),
     ("en-US", "queen on you tube", "queen"),
@@ -79,3 +77,18 @@ def test_a_request_with_an_apostrophe_or_without_a_word():
 def test_a_request_for_a_plain_video_is_not_dropped(title, video):
     """Recorded from YouTube. The pipeline drops a result below 0.5."""
     assert search(title, medium=None, found=[video])[0].match_confidence >= 0.5
+
+
+@pytest.mark.parametrize("title,best", [
+    ("youtube sessions", "Youtube Sessions"),
+    ("sessions on youtube", "Sessions"),
+    ("sessions", "Sessions"),
+    ("youtube cooking rice", "Cooking rice"),
+    ("youtube rewind", "YouTube Rewind"),
+    ("youtube kids", "YouTube Kids"),
+])
+def test_a_title_can_contain_the_name_of_the_service(title, best):
+    found = ["Sessions", "Youtube Sessions", "Cooking rice", "Rewind", "YouTube Rewind",
+             "Kids", "YouTube Kids"]
+    results = search(title, found=found)
+    assert max(results, key=lambda r: r.match_confidence).work.title == best
