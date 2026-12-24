@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a8](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/tree/0.0.1a8) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/compare/0.0.1a7...0.0.1a8)
+
+**Merged pull requests:**
+
+- fix: search YouTube without its name and score the results [\#9](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/pull/9) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a7](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/tree/0.0.1a7) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/compare/0.0.1a6...0.0.1a7)
