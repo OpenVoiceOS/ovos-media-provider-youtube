@@ -1,55 +1,98 @@
 # ovos-media-provider-youtube
+<!-- agent-hint
+covers: what the plugin does, install, limits, configuration and one Python example
+source: ovos_media_provider_youtube/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-This plugin is an OVOS MediaProvider for YouTube. It replaces the deprecated
-OCP search skill [`ovos-skill-youtube`](https://github.com/OpenVoiceOS/ovos-skill-youtube).
-
-The OCP pipeline does not broadcast `ovos.common_play.query` over the bus and
-wait for skills to answer. Instead, it loads MediaProvider plugins in-process,
-gates them by routing, and calls `search()` directly. This plugin wraps the
-[`tutubo`](https://github.com/TigreGotico/tutubo) YouTube client. The client's
-search results already convert to [`mediavocab.Release`](https://github.com/TigreGotico/mediavocab)
-objects through its `mediavocab_bridge`.
+This plugin is a YouTube MediaProvider for [OpenVoiceOS](https://github.com/OpenVoiceOS).
+It searches YouTube when a person asks OpenVoiceOS to play something.
+It replaces the archived [`ovos-skill-youtube`](https://github.com/OpenVoiceOS/ovos-skill-youtube) skill.
 
 ## Install
 
+Every release of this package is a prerelease, so the command allows prereleases.
+
 ```bash
-pip install ovos-media-provider-youtube
+uv pip install --prerelease=allow ovos-media-provider-youtube "ovos-ocp-pipeline-plugin>=1.3.0a1"
 ```
 
-## Routing
+The OCP pipeline plugin loads the provider.
+Its stable release 1.1.18 does not load providers, so the command asks for 1.3.0a1 or later.
+Run the command in the environment that runs `ovos-core`, then restart `ovos-core`.
+The search needs internet access. The plugin has no API key setting.
 
-| Axis | Value |
-|------|-------|
-| `media` | every type |
-| `playback_type` | `VIDEO`, `AUDIO` |
-| `genre_filter` | *(none)* |
+## What to say
 
-A request can name the service: "play Queen on YouTube". The provider searches without that name.
-The words are in `ovos_media_provider_youtube/locale/<language>/youtube.voc`. A language without
-that file uses the English one.
+A request can name the service, for example "play Queen on YouTube".
+The plugin then searches for "queen" and gives the results a higher score.
+The same part of a request is "queen no youtube" in pt-PT, "queen sur youtube" in fr-FR and "queen auf youtube" in de-DE.
+[Search and scores](docs/search.md) lists the words for each language.
 
-When the request does not name YouTube, the score is 0.5 at most. The provider of the
-song, film or station then wins, and YouTube plays what no other provider has.
+## Limits
 
-## Entry point
-
-```toml
-[project.entry-points."opm.media.provider"]
-youtube = "ovos_media_provider_youtube:YouTubeMediaProvider"
-```
+- A result holds the address of the YouTube watch page, not a media stream.
+  A player or a stream extractor plugin must turn the address into a stream.
+- The releases 0.0.3 to 0.0.12a1 of `ovos-ocp-youtube-plugin` require `tutubo<3.0.0`.
+  This plugin requires `tutubo>=4.3.1a1`, so one Python environment cannot hold both.
+- A title in a language that writes no spaces gets a low score
+  ([issue #10](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/issues/10)).
 
 ## Configuration
 
-| Key | Default | Description |
-|-----|---------|-------------|
-| `max_results` | `10` | Maximum number of results returned per search. |
+The settings are optional. Put them in `mycroft.conf`:
+
+```json
+{
+  "intents": {
+    "ovos-ocp-pipeline-plugin": {
+      "media_providers": {
+        "youtube": {
+          "max_results": 10
+        }
+      }
+    }
+  }
+}
+```
+
+| Key | Default | Effect |
+|-----|---------|--------|
+| `max_results` | `10` | The number of search results that the plugin reads for each search text. |
+
+[Configuration](docs/configuration.md) tells how to turn the plugin off.
+
+## Example
+
+This code calls the provider without OpenVoiceOS. It needs internet access.
+
+```python
+from mediavocab import Signals
+from ovos_media_provider_youtube import YouTubeMediaProvider
+
+provider = YouTubeMediaProvider(config={"max_results": 5})
+signals = Signals(title="bohemian rhapsody on youtube")
+for release in provider.search(signals, lang="en-US"):
+    print(release.match_confidence, release.work.title, release.uri)
+```
+
+## Documentation
+
+| Page | What you get there |
+|------|--------------------|
+| [Configuration](docs/configuration.md) | Where the settings go, and how to turn the provider off |
+| [Search and scores](docs/search.md) | What the plugin searches for, how it scores a video, and the languages |
+| [Use from Python](docs/python.md) | The `search()` call and the fields of a result |
+| [OVOS technical manual: ovos-media](https://openvoiceos.github.io/beta-technical-manual/ovos-media/) | How media providers fit into media playback in OVOS |
 
 ## Related projects
 
-- [`ovos-skill-youtube`](https://github.com/OpenVoiceOS/ovos-skill-youtube): the deprecated skill this plugin replaces.
-- [`tutubo`](https://github.com/TigreGotico/tutubo): the YouTube client this plugin wraps.
-- [`mediavocab`](https://github.com/TigreGotico/mediavocab): the shared media vocabulary this plugin's results use.
+- [`ovos-skill-youtube`](https://github.com/OpenVoiceOS/ovos-skill-youtube): the archived skill that this plugin replaces.
+- [`tutubo`](https://github.com/LeMetadatarr/tutubo): the YouTube client that this plugin uses.
+- [`mediavocab`](https://github.com/TigreGotico/mediavocab): the media vocabulary of the results.
 
 ## License
 
-Apache-2.0
+[Apache-2.0](LICENSE)
