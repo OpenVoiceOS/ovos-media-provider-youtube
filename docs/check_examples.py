@@ -94,10 +94,10 @@ for page in PAGES:
 # words of each language
 words = {}
 for path in sorted(PACKAGE.glob("locale/*/youtube.voc")):
-    lines = path.read_text(encoding="utf-8").split("\n")
+    lines = path.read_text(encoding="utf-8").splitlines()
     match = re.fullmatch(r"\((.+)\) \(youtube\|you tube\)", lines[0])
     words[path.parent.name] = ", ".join(match.group(1).split("|"))
-    check(f"{path.parent.name} second line", lines[1], "youtube")
+    check(f"{path.parent.name} other lines", lines[1:], ["youtube"])
 table = rows("docs/search.md", ["Language", "File used", "Words before the name"])
 tags = [r[0].removesuffix(" (no file)") for r in table]
 check("language order", tags, LEADERS + sorted(set(words) - set(LEADERS)))

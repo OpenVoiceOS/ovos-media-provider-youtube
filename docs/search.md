@@ -40,7 +40,7 @@ Each result has a `match_confidence` from 0.0 to 1.0.
 
 1. The plugin compares each word of a search text with each word of the video title.
 2. It takes the best match of each word, then the average.
-3. It subtracts points for the position of the video in the YouTube list.
+3. It subtracts points for the position of the video among the videos of the search. The first video loses none.
 4. It subtracts points for the second search text.
 5. It keeps the best score of the search texts.
 
@@ -49,7 +49,7 @@ The channel name does not change the score.
 
 | Rule | Value |
 |------|-------|
-| Subtracted for each position in the list | `0.01` |
+| Subtracted for each video before it in the search | `0.01` |
 | Subtracted for the second search text | `0.1` |
 | Highest score when the request does not name YouTube | `0.5` |
 | Added when such a request has no media type | `0.25` |
@@ -62,8 +62,8 @@ The limit of 0.5 applies after the added value.
 The OCP pipeline changes the score to a number from 0 to 100.
 It drops a result below its `min_score` setting.
 
-A title in a language that writes no spaces counts as one word.
-Its score is low, and the pipeline can drop it
+In a language that writes no spaces, the text between two spaces or punctuation marks counts as one word.
+The score of a long title can be low, and the pipeline can then drop it
 ([issue #10](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/issues/10)).
 
 ## Languages

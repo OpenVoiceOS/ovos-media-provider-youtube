@@ -28,6 +28,8 @@ python3 docs/check_examples.py       # pages against source, no workflow runs it
 
 `license_tests.yml`, `pip_audit.yml` and `repo-health.yml` also run on each pull request.
 `release_workflow.yml` publishes an alpha when a pull request merges into `dev`.
+It publishes none when the pull request changes only documentation, or when the
+`allcontributors` or `pre-commit-ci` bot opened it.
 
 ## Rules
 
