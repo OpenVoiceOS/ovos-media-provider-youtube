@@ -22,6 +22,7 @@ classifiers = [
 dependencies = [
     "mediavocab>=1.1.0",
     "ovos-plugin-manager>=2.8.0a1",
+    "ovos-spec-tools>=0.4.0a1",
     "ovos-utils>=0.2.1",
     "tutubo>=4.3.1a1",
 ]
@@ -38,6 +39,9 @@ youtube = "ovos_media_provider_youtube:YouTubeMediaProvider"
 
 [tool.setuptools]
 packages = ["ovos_media_provider_youtube"]
+
+[tool.setuptools.package-data]
+ovos_media_provider_youtube = ["locale/*/*.voc"]
 
 [tool.setuptools.dynamic]
 version = { attr = "ovos_media_provider_youtube.version.__version__" }

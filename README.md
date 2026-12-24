@@ -20,9 +20,16 @@ pip install ovos-media-provider-youtube
 
 | Axis | Value |
 |------|-------|
-| `media` | `MOVIE`, `EPISODIC_SERIES`, `MUSIC_VIDEO`, `PODCAST`, `TV`, `GENERIC` |
+| `media` | every type |
 | `playback_type` | `VIDEO`, `AUDIO` |
 | `genre_filter` | *(none)* |
+
+A request can name the service: "play Queen on YouTube". The provider searches without that name.
+The words are in `ovos_media_provider_youtube/locale/<language>/youtube.voc`. A language without
+that file uses the English one.
+
+When the request does not name YouTube, the score is 0.5 at most. The provider of the
+song, film or station then wins, and YouTube plays what no other provider has.
 
 ## Entry point
 
