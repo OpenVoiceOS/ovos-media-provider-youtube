@@ -35,8 +35,8 @@ The same part of a request is "queen no youtube" in pt-PT, "queen sur youtube" i
 
 - A result holds the address of the YouTube watch page, not a media stream.
   A player or a stream extractor plugin must turn the address into a stream.
-- The releases 0.0.3 to 0.0.12a1 of `ovos-ocp-youtube-plugin` require `tutubo<3.0.0`.
-  This plugin requires `tutubo>=4.3.1a1`, so one Python environment cannot hold both.
+- `ovos-ocp-youtube-plugin` 0.0.12a2 requires `tutubo<3.0.0`, and so does each release from 0.0.3 to it.
+  This plugin requires `tutubo>=4.3.1a1`, so one Python environment cannot hold this plugin with any of those releases.
 - A title in a language that writes no spaces can get a low score
   ([issue #10](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/issues/10)).
 
