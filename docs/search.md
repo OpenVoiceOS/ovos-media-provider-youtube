@@ -30,7 +30,6 @@ The plugin removes the name of the service from the request.
 | `youtube sessions` | `youtube sessions`, `sessions` |
 
 A request that ends with a preposition and the name gives one search text, without those words.
-
 The name can also be a part of a title.
 When the request has the name in another place, the plugin searches two texts: the full request, and the request without the name.
 The plugin also removes a preposition that comes before the name.
@@ -42,13 +41,13 @@ The words "you tube" without a preposition stay in the search text.
 Each result has a `match_confidence` from 0.0 to 1.0.
 
 1. The plugin compares each word of a search text with the words of the video title.
-   Some parts of the YouTube title do not usually count, for example text in brackets, text after a `|` and a year.
 2. It takes the best match of each word, then the average.
 3. It subtracts points for the position of the video among the videos of the search. The first video loses none.
 4. It subtracts points for the second search text.
 5. It keeps the best score of the search texts.
 
 A video title can have more words than the request. The extra words do not lower the score.
+Some parts of the YouTube title do not usually count, for example text in brackets, text after a `|` and a year.
 The channel name does not change the score.
 
 | Rule | Value |
