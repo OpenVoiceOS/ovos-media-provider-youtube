@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a10](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/tree/0.0.1a10) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/compare/0.0.1a9...0.0.1a10)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#12](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/pull/12) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a9](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/tree/0.0.1a9) (2026-12-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-youtube/compare/0.0.1a8...0.0.1a9)
