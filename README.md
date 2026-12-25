@@ -27,7 +27,7 @@ The search needs internet access. The plugin has no API key setting.
 ## What to say
 
 A request can name the service, for example "play Queen on YouTube".
-The plugin then searches for "queen" and gives the results a higher score.
+The plugin then searches for "queen", and the score of a result can be higher than 0.5.
 The same part of a request is "queen no youtube" in pt-PT, "queen sur youtube" in fr-FR and "queen auf youtube" in de-DE.
 [Search and scores](docs/search.md) lists the words for each language.
 
